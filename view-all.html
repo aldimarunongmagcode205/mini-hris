@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View All Biodata - Mini HRIS</title>
+    <style>
+        body { 
+            font-family: Arial; 
+            background: #f5f5f5; 
+            margin: 0; 
+        }
+        .header { 
+            background: #8B4513;
+            padding: 20px; 
+        }
+        .header h1 { 
+            color: white; 
+            margin: 0 0 10px 0; 
+        }
+        .buttons a { 
+            background: #6c4c3e;
+            color: white; 
+            padding: 8px 15px; 
+            text-decoration: none; 
+            border-radius: 4px; 
+            margin-right: 10px; 
+        }
+        .buttons a:hover {
+            background: #a0522d;
+        }
+        .container { 
+            max-width: 1200px; 
+            margin: 20px auto; 
+            padding: 20px; 
+            background: white; 
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(139, 69, 19, 0.1);
+        }
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 20px; 
+        }
+        th, td { 
+            border: 1px solid #ddd; 
+            padding: 10px; 
+            text-align: left;
+        }
+        th { 
+            background: #8B4513;
+            color: white; 
+        }
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+        .btn { 
+            padding: 5px 10px; 
+            text-decoration: none; 
+            border-radius: 3px; 
+            font-size: 12px; 
+            margin-right: 5px;
+        }
+        .view { 
+            background: #2196F3; 
+            color: white; 
+        }
+        .edit { 
+            background: #4CAF50; 
+            color: white; 
+        }
+        .search-box {
+            margin-bottom: 20px;
+            padding: 10px;
+            width: 300px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>View All Biodata</h1>
+        <div class="buttons">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="users.html">Manage Users</a>
+            <a href="#" onclick="logout()">Logout</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h3 id="totalCount">Total Applicants: 0</h3>
+            <input type="text" id="searchInput" class="search-box" placeholder="Search by name, position, or email...">
+        </div>
+        
+        <div id="applicantsTable">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Position</th>
+                        <th>Email</th>
+                        <th>Contact</th>
+                        <th>Submitted By</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="applicantsBody">
+                    <!-- Data will be loaded here -->
+                </tbody>
+            </table>
+        </div>
+        
+        <div id="noData" class="no-data" style="display: none;">
+            <p>No biodata records found.</p>
+        </div>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script>
+        function loadApplicants() {
+            const currentUser = HRISStorage.getCurrentUser();
+            if (!currentUser || currentUser.role !== 'admin') {
+                window.location.href = 'dashboard.html';
+                return;
+            }
+            
+            const applicants = HRISStorage.getAllApplicants();
+            console.log('Loaded applicants:', applicants);
+            displayApplicants(applicants);
+        }
+        
+        function displayApplicants(applicants) {
+            const tbody = document.getElementById('applicantsBody');
+            const noData = document.getElementById('noData');
+            const table = document.getElementById('applicantsTable');
+            
+            document.getElementById('totalCount').textContent = `Total Applicants: ${applicants.length}`;
+            
+            if (applicants.length === 0) {
+                table.style.display = 'none';
+                noData.style.display = 'block';
+                return;
+            }
+            
+            table.style.display = 'block';
+            noData.style.display = 'none';
+            
+            tbody.innerHTML = '';
+            applicants.forEach(applicant => {
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td>${applicant.id}</td>
+                    <td>${escapeHtml(applicant.full_name || 'No name')}</td>
+                    <td>${escapeHtml(applicant.position_desired || 'Not specified')}</td>
+                    <td>${escapeHtml(applicant.email || 'No email')}</td>
+                    <td>${escapeHtml(applicant.contact_no || 'No contact')}</td>
+                    <td>${escapeHtml(applicant.username || 'Unknown user')}</td>
+                    <td>${formatDate(applicant.created_at)}</td>
+                    <td>
+                        <a href="view-biodata.html?id=${applicant.id}" class="btn view">View</a>
+                        <a href="biodata.html?edit=${applicant.id}" class="btn edit">Edit</a>
+                    </td>
+                `;
+            });
+        }
+        
+        function searchApplicants() {
+            const query = document.getElementById('searchInput').value;
+            const applicants = HRISStorage.searchApplicants(query);
+            displayApplicants(applicants);
+        }
+        
+        function logout() {
+            HRISStorage.logout();
+            window.location.href = 'index.html';
+        }
+        
+        function formatDate(dateString) {
+            if (!dateString) return 'N/A';
+            const date = new Date(dateString);
+            return date.toLocaleDateString();
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // Load data on page load
+        document.addEventListener('DOMContentLoaded', loadApplicants);
+        
+        // Setup search
+        document.getElementById('searchInput').addEventListener('input', searchApplicants);
+    </script>
+</body>
+</html>

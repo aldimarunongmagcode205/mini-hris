@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Users - Mini HRIS</title>
+    <style>
+        body { 
+            font-family: Arial; 
+            background: #f5f5f5; 
+            margin: 0; 
+        }
+        .header { 
+            background: #8B4513;
+            padding: 20px; 
+        }
+        .header h1 { 
+            color: white; 
+            margin: 0 0 10px 0; 
+        }
+        .buttons a { 
+            background: #6c4c3e;
+            color: white; 
+            padding: 8px 15px; 
+            text-decoration: none; 
+            border-radius: 4px; 
+            margin-right: 10px; 
+        }
+        .buttons a:hover {
+            background: #a0522d;
+        }
+        .container { 
+            max-width: 1200px; 
+            margin: 20px auto; 
+            padding: 20px; 
+            background: white; 
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(139, 69, 19, 0.1);
+        }
+        .message { 
+            padding: 15px; 
+            border-radius: 5px; 
+            margin-bottom: 20px; 
+            text-align: center;
+        }
+        .success { 
+            background: #d4edda; 
+            color: #155724; 
+            border: 1px solid #c3e6cb; 
+        }
+        .error { 
+            background: #f8d7da; 
+            color: #721c24; 
+            border: 1px solid #f5c6cb; 
+        }
+        .card { 
+            margin-bottom: 30px; 
+            padding: 20px;
+            background: #f9f5f3;
+            border-radius: 8px;
+            border-left: 4px solid #8B4513;
+        }
+        .card h3 { 
+            color: #8B4513; 
+            margin-bottom: 15px; 
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e9d4c6;
+        }
+        .form-row { 
+            display: flex; 
+            gap: 15px; 
+            margin-bottom: 15px; 
+            flex-wrap: wrap;
+        }
+        .form-group { 
+            flex: 1;
+            min-width: 200px;
+        }
+        .form-group label { 
+            display: block; 
+            margin-bottom: 5px; 
+            font-weight: bold; 
+            color: #8B4513;
+        }
+        .form-group input, .form-group select { 
+            width: 100%; 
+            padding: 10px; 
+            border: 1px solid #d9c7b8; 
+            border-radius: 5px; 
+            background: white;
+        }
+        .form-group input:focus, .form-group select:focus { 
+            outline: none;
+            border-color: #8B4513;
+            box-shadow: 0 0 0 2px rgba(139, 69, 19, 0.2);
+        }
+        .btn { 
+            padding: 10px 20px; 
+            border: none; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            font-size: 14px; 
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .btn-primary { 
+            background: #8B4513;
+            color: white; 
+        }
+        .btn-primary:hover {
+            background: #a0522d;
+        }
+        .btn-secondary { 
+            background: #9c7c6e;
+            color: white; 
+        }
+        .btn-secondary:hover {
+            background: #8B4513;
+        }
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 20px; 
+        }
+        th, td { 
+            border: 1px solid #e9d4c6; 
+            padding: 12px; 
+            text-align: left;
+        }
+        th { 
+            background: #8B4513;
+            color: white; 
+            font-weight: bold;
+        }
+        tr:nth-child(even) {
+            background: #f9f5f3;
+        }
+        tr:hover {
+            background: #f1e8e0;
+        }
+        .role-badge { 
+            padding: 4px 10px; 
+            border-radius: 3px; 
+            font-size: 12px; 
+            font-weight: bold; 
+            display: inline-block;
+        }
+        .role-admin { 
+            background: #8B4513;
+            color: white; 
+        }
+        .role-staff { 
+            background: #9c7c6e;
+            color: white; 
+        }
+        .btn-danger { 
+            background: #d32f2f; 
+            color: white; 
+            padding: 6px 12px; 
+            font-size: 12px; 
+            text-decoration: none; 
+            border-radius: 3px; 
+            display: inline-block;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-danger:hover {
+            background: #b71c1c;
+        }
+        .btn-edit {
+            background: #2196F3; 
+            color: white; 
+            padding: 6px 12px; 
+            font-size: 12px; 
+            text-decoration: none; 
+            border-radius: 3px; 
+            display: inline-block;
+            margin-right: 5px;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-edit:hover {
+            background: #1976D2;
+        }
+        .container > div:last-child {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #e9d4c6;
+        }
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-style: italic;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .close-btn {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close-btn:hover {
+            color: #000;
+        }
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+            }
+            table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Manage Users</h1>
+        <div class="buttons">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="view-all.html">View All Biodata</a>
+            <a href="#" onclick="logout()">Logout</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div id="message"></div>
+        
+        <div class="card">
+            <h3>Add New User</h3>
+            <form id="addUserForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" name="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="full_name">Full Name</label>
+                        <input type="text" id="full_name" name="full_name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="role">Role</label>
+                        <select id="role" name="role" required>
+                            <option value="">Select Role</option>
+                            <option value="staff">Staff</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Add User</button>
+            </form>
+        </div>
+        
+        <div class="card">
+            <h3>All Users (<span id="userCount">0</span>)</h3>
+            <div id="usersTable">
+                <!-- Users will be loaded here -->
+            </div>
+        </div>
+        
+        <div>
+            <a href="dashboard.html" class="btn btn-secondary">Back to Dashboard</a>
+        </div>
+    </div>
+
+    <!-- Edit User Modal -->
+    <div id="editUserModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <h3>Edit User</h3>
+            <form id="editUserForm">
+                <input type="hidden" id="editUserId">
+                <div class="form-group">
+                    <label for="editUsername">Username</label>
+                    <input type="text" id="editUsername" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="editPassword">Password (leave blank to keep current)</label>
+                    <input type="password" id="editPassword" name="password">
+                </div>
+                <div class="form-group">
+                    <label for="editFullName">Full Name</label>
+                    <input type="text" id="editFullName" name="full_name" required>
+                </div>
+                <div class="form-group">
+                    <label for="editRole">Role</label>
+                    <select id="editRole" name="role" required>
+                        <option value="staff">Staff</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Update User</button>
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script>
+        // Load users on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            const currentUser = HRISStorage.getCurrentUser();
+            if (!currentUser || currentUser.role !== 'admin') {
+                window.location.href = 'dashboard.html';
+                return;
+            }
+            
+            loadUsers();
+            setupEventListeners();
+        });
+        
+        function setupEventListeners() {
+            // Add user form
+            document.getElementById('addUserForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addUser();
+            });
+            
+            // Edit user form
+            document.getElementById('editUserForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                updateUser();
+            });
+        }
+        
+        function loadUsers() {
+            const users = HRISStorage.getAllUsers();
+            const currentUser = HRISStorage.getCurrentUser();
+            
+            document.getElementById('userCount').textContent = users.length;
+            
+            if (users.length === 0) {
+                document.getElementById('usersTable').innerHTML = `
+                    <div class="no-data">
+                        <p>No users found.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Username</th>
+                            <th>Full Name</th>
+                            <th>Role</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            users.forEach(user => {
+                const isCurrentUser = currentUser && user.id === currentUser.id;
+                
+                html += `
+                    <tr>
+                        <td>${user.id}</td>
+                        <td>${escapeHtml(user.username)}</td>
+                        <td>${escapeHtml(user.full_name)}</td>
+                        <td>
+                            <span class="role-badge role-${user.role}">
+                                ${user.role.charAt(0).toUpperCase() + user.role.slice(1)}
+                            </span>
+                        </td>
+                        <td>${formatDate(user.created_at)}</td>
+                        <td>
+                            ${isCurrentUser ? 
+                                '<span style="color: #8B4513; font-style: italic;">(Current User)</span>' : 
+                                `<button class="btn-edit" onclick="editUser(${user.id})">Edit</button>
+                                 <button class="btn-danger" onclick="deleteUser(${user.id}, '${escapeHtml(user.username)}')">Delete</button>`
+                            }
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                    </tbody>
+                </table>
+            `;
+            
+            document.getElementById('usersTable').innerHTML = html;
+        }
+        
+        function addUser() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const full_name = document.getElementById('full_name').value.trim();
+            const role = document.getElementById('role').value;
+            
+            if (!username || !password || !full_name || !role) {
+                showMessage('All fields are required', 'error');
+                return;
+            }
+            
+            const result = HRISStorage.createUser({
+                username,
+                password,
+                full_name,
+                role
+            });
+            
+            if (result.success) {
+                showMessage('User added successfully!', 'success');
+                document.getElementById('addUserForm').reset();
+                loadUsers();
+            } else {
+                showMessage(result.message, 'error');
+            }
+        }
+        
+        function editUser(userId) {
+            const user = HRISStorage.getUserById(userId);
+            if (!user) {
+                showMessage('User not found', 'error');
+                return;
+            }
+            
+            document.getElementById('editUserId').value = user.id;
+            document.getElementById('editUsername').value = user.username;
+            document.getElementById('editFullName').value = user.full_name;
+            document.getElementById('editRole').value = user.role;
+            document.getElementById('editPassword').value = '';
+            
+            document.getElementById('editUserModal').style.display = 'block';
+        }
+        
+        function updateUser() {
+            const userId = document.getElementById('editUserId').value;
+            const username = document.getElementById('editUsername').value.trim();
+            const password = document.getElementById('editPassword').value;
+            const full_name = document.getElementById('editFullName').value.trim();
+            const role = document.getElementById('editRole').value;
+            
+            if (!username || !full_name || !role) {
+                showMessage('Required fields are missing', 'error');
+                return;
+            }
+            
+            const updates = {
+                username,
+                full_name,
+                role
+            };
+            
+            // Only update password if provided
+            if (password) {
+                updates.password = password;
+            }
+            
+            const result = HRISStorage.updateUser(userId, updates);
+            
+            if (result.success) {
+                showMessage('User updated successfully!', 'success');
+                closeModal();
+                loadUsers();
+            } else {
+                showMessage(result.message, 'error');
+            }
+        }
+        
+        function deleteUser(userId, username) {
+            if (!confirm(`Are you sure you want to delete user "${username}"? This will also delete their biodata.`)) {
+                return;
+            }
+            
+            const result = HRISStorage.deleteUser(userId);
+            
+            if (result.success) {
+                showMessage('User deleted successfully!', 'success');
+                loadUsers();
+            } else {
+                showMessage(result.message, 'error');
+            }
+        }
+        
+        function closeModal() {
+            document.getElementById('editUserModal').style.display = 'none';
+        }
+        
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = message;
+            messageDiv.className = `message ${type}`;
+            
+            setTimeout(() => {
+                messageDiv.textContent = '';
+                messageDiv.className = '';
+            }, 3000);
+        }
+        
+        function formatDate(dateString) {
+            if (!dateString) return 'N/A';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function logout() {
+            HRISStorage.logout();
+            window.location.href = 'index.html';
+        }
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('editUserModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>

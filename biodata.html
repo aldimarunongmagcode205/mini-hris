@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Biodata - Mini HRIS</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        body {
+            background: #f5f5f5;
+            margin: 0;
+            font-family: Arial;
+        }
+        
+        .dashboard-header {
+            background: #8B4513;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+        }
+        
+        .dashboard-header h1 {
+            color: white;
+            margin: 0;
+        }
+        
+        .user-info {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .action-btn, .logout-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .action-btn {
+            background: #6c4c3e;
+            color: white;
+        }
+        
+        .action-btn:hover {
+            background: #a0522d;
+        }
+        
+        .logout-btn {
+            background: #b71c1c;
+            color: white;
+        }
+        
+        .logout-btn:hover {
+            background: #d32f2f;
+        }
+        
+        .biodata-main {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .biodata-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(139, 69, 19, 0.1);
+            padding: 30px;
+        }
+        
+        .form-section {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .form-section h2 {
+            color: #8B4513;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #8B4513;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .form-group {
+            flex: 1;
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        .employment-record,
+        .reference-record {
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            border-left: 4px solid #8B4513;
+        }
+        
+        .add-btn, .remove-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        
+        .add-btn {
+            background-color: #4caf50;
+            color: white;
+        }
+        
+        .add-btn:hover {
+            background-color: #388e3c;
+        }
+        
+        .remove-btn {
+            background-color: #f44336;
+            color: white;
+        }
+        
+        .remove-btn:hover {
+            background-color: #d32f2f;
+        }
+        
+        .form-actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .submit-btn, .reset-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .submit-btn {
+            background-color: #8B4513;
+            color: white;
+        }
+        
+        .submit-btn:hover {
+            background-color: #a0522d;
+        }
+        
+        .reset-btn {
+            background-color: #757575;
+            color: white;
+        }
+        
+        .reset-btn:hover {
+            background-color: #616161;
+        }
+        
+        .message {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .admin-notice {
+            background: #e3f2fd;
+            color: #1565c0;
+            border-radius: 5px;
+            border: 1px solid #bbdefb;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .dashboard-header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-header">
+        <h1 id="pageTitle">Employee Biodata</h1>
+        <div class="user-info">
+            <a href="dashboard.html" class="action-btn">Dashboard</a>
+            <button onclick="logout()" class="logout-btn">Logout</button>
+        </div>
+    </div>
+    
+    <main class="biodata-main">
+        <div id="message"></div>
+        <div id="adminNotice" class="admin-notice" style="display: none;"></div>
+        
+        <div class="biodata-container">
+            <form id="biodataForm">
+                <!-- Personal Information Section -->
+                <div class="form-section">
+                    <h2>Personal Information</h2>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="positionDesired">Position Desired</label>
+                            <input type="text" id="positionDesired" name="positionDesired">
+                        </div>
+                        <div class="form-group">
+                            <label for="application_date">Date</label>
+                            <input type="date" id="application_date" name="application_date" value="">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="full_name">Full Name</label>
+                            <input type="text" id="full_name" name="full_name">
+                        </div>
+                        <div class="form-group">
+                            <label for="nickname">Nickname</label>
+                            <input type="text" id="nickname" name="nickname">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="present_address">Present Address</label>
+                        <input type="text" id="present_address" name="present_address">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="permanent_address">Permanent Address</label>
+                        <input type="text" id="permanent_address" name="permanent_address">
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="place_of_birth">Place of Birth</label>
+                            <input type="text" id="place_of_birth" name="place_of_birth">
+                        </div>
+                        <div class="form-group">
+                            <label for="contact_no">Contact No.</label>
+                            <input type="text" id="contact_no" name="contact_no">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="date_of_birth">Date of Birth</label>
+                            <input type="date" id="date_of_birth" name="date_of_birth">
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email Address</label>
+                            <input type="email" id="email" name="email">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="gender">Gender</label>
+                            <select id="gender" name="gender">
+                                <option value="">Select</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="age">Age</label>
+                            <input type="number" id="age" name="age">
+                        </div>
+                        <div class="form-group">
+                            <label for="civil_status">Civil Status</label>
+                            <select id="civil_status" name="civil_status">
+                                <option value="">Select</option>
+                                <option value="single">Single</option>
+                                <option value="married">Married</option>
+                                <option value="divorced">Divorced</option>
+                                <option value="widowed">Widowed</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="religion">Religion</label>
+                            <input type="text" id="religion" name="religion">
+                        </div>
+                        <div class="form-group">
+                            <label for="citizenship">Citizenship</label>
+                            <input type="text" id="citizenship" name="citizenship">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="language_spoken">Language Spoken</label>
+                            <input type="text" id="language_spoken" name="language_spoken">
+                        </div>
+                        <div class="form-group">
+                            <label for="height">Height</label>
+                            <input type="text" id="height" name="height" placeholder="e.g. 5'8">
+                        </div>
+                        <div class="form-group">
+                            <label for="weight">Weight</label>
+                            <input type="text" id="weight" name="weight" placeholder="e.g. 150 lbs">
+                        </div>
+                    </div>
+                    
+                    <!-- Family Information -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="spouse_name">Name of Spouse</label>
+                            <input type="text" id="spouse_name" name="spouse_name">
+                        </div>
+                        <div class="form-group">
+                            <label for="spouse_occupation">Occupation</label>
+                            <input type="text" id="spouse_occupation" name="spouse_occupation">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="children_info">Children's name/s and date of birth</label>
+                        <textarea id="children_info" name="children_info" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="father_name">Father's Name</label>
+                            <input type="text" id="father_name" name="father_name">
+                        </div>
+                        <div class="form-group">
+                            <label for="father_occupation">Occupation</label>
+                            <input type="text" id="father_occupation" name="father_occupation">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="mother_name">Mother's Name</label>
+                            <input type="text" id="mother_name" name="mother_name">
+                        </div>
+                        <div class="form-group">
+                            <label for="mother_occupation">Occupation</label>
+                            <input type="text" id="mother_occupation" name="mother_occupation">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Emergency Contact Section -->
+                <div class="form-section">
+                    <h2>Emergency Contact</h2>
+                    <div class="form-group">
+                        <label for="emergency_contact">Person to be contacted in case of emergency</label>
+                        <input type="text" id="emergency_contact" name="emergency_contact">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="emergency_address">Address</label>
+                            <input type="text" id="emergency_address" name="emergency_address">
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="emergency_relationship">Relationship</label>
+                            <input type="text" id="emergency_relationship" name="emergency_relationship">
+                        </div>
+                        <div class="form-group">
+                            <label for="emergency_contact_no">Contact No.</label>
+                            <input type="text" id="emergency_contact_no" name="emergency_contact_no">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Educational Background -->
+                <div class="form-section">
+                    <h2>Educational Background</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="elementary_school">Elementary</label>
+                            <input type="text" id="elementary_school" name="elementary_school">
+                        </div>
+                        <div class="form-group">
+                            <label for="elementary_years">Years Attended</label>
+                            <input type="text" id="elementary_years" name="elementary_years" placeholder="e.g. 1990-1996">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="high_school">High School</label>
+                            <input type="text" id="high_school" name="high_school">
+                        </div>
+                        <div class="form-group">
+                            <label for="high_school_years">Years Attended</label>
+                            <input type="text" id="high_school_years" name="high_school_years" placeholder="e.g. 1996-2000">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="college">College</label>
+                            <input type="text" id="college" name="college">
+                        </div>
+                        <div class="form-group">
+                            <label for="college_years">Years Attended</label>
+                            <input type="text" id="college_years" name="college_years" placeholder="e.g. 2000-2004">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="course_degree">Course/Degree Received</label>
+                        <input type="text" id="course_degree" name="course_degree">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="skills">Skills</label>
+                        <textarea id="skills" name="skills" rows="3"></textarea>
+                    </div>
+                </div>
+                
+                <!-- Employment Records Section -->
+                <div class="form-section">
+                    <h2>Employment Record</h2>
+                    <div id="employmentRecords">
+                        <!-- Dynamic records will be added here -->
+                    </div>
+                    <button type="button" id="addEmploymentBtn" class="add-btn">Add Employment Record</button>
+                </div>
+                
+                <!-- Character References Section -->
+                <div class="form-section">
+                    <h2>Character References</h2>
+                    <div id="characterReferences">
+                        <!-- Dynamic references will be added here -->
+                    </div>
+                    <button type="button" id="addReferenceBtn" class="add-btn">Add Character Reference</button>
+                </div>
+                
+                <!-- Government IDs -->
+                <div class="form-section">
+                    <h2>Government IDs</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="sss_number">SSS Number</label>
+                            <input type="text" id="sss_number" name="sss_number">
+                        </div>
+                        <div class="form-group">
+                            <label for="tin">TIN</label>
+                            <input type="text" id="tin" name="tin">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="philhealth_number">PhilHealth Number</label>
+                            <input type="text" id="philhealth_number" name="philhealth_number">
+                        </div>
+                        <div class="form-group">
+                            <label for="passport_number">Passport Number</label>
+                            <input type="text" id="passport_number" name="passport_number">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Certification -->
+                <div class="form-section">
+                    <h2>Certification</h2>
+                    <p style="font-style: italic; margin-bottom: 20px;">
+                        I certify that the above information is true and correct to the best of my knowledge and belief. 
+                        I also understand that any misinterpretation will be considered a reason for withdrawing an offer 
+                        or subsequent dismissal if employed.
+                    </p>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="applicant_signature">Applicant's Signature</label>
+                            <input type="text" id="applicant_signature" name="applicant_signature">
+                        </div>
+                        <div class="form-group">
+                            <label for="printed_name">Above Printed Name</label>
+                            <input type="text" id="printed_name" name="printed_name">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="submit-btn" id="saveBtn">Save Biodata</button>
+                    <button type="button" id="resetBtn" class="reset-btn">Reset Form</button>
+                    <a href="dashboard.html" class="reset-btn" style="text-decoration:none; text-align:center;">Back to Dashboard</a>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script src="js/storage.js"></script>
+    <script>
+        let isAdminEdit = false;
+        let targetApplicantId = null;
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('DOM fully loaded');
+            
+            const currentUser = HRISStorage.getCurrentUser();
+            if (!currentUser) {
+                console.log('No user found, redirecting to login');
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            console.log('Current user:', currentUser.username);
+            
+            // Check if admin is editing someone else's biodata
+            const urlParams = new URLSearchParams(window.location.search);
+            const editApplicantId = urlParams.get('edit');
+            
+            if (editApplicantId && currentUser.role === 'admin') {
+                // Admin editing someone else's biodata
+                isAdminEdit = true;
+                targetApplicantId = parseInt(editApplicantId);
+                const applicant = HRISStorage.getApplicantById(targetApplicantId);
+                
+                if (applicant) {
+                    document.getElementById('pageTitle').textContent = 'Edit Biodata (Admin Mode)';
+                    document.getElementById('adminNotice').style.display = 'block';
+                    document.getElementById('adminNotice').innerHTML = `
+                        <strong>Admin Edit Mode:</strong> You are editing biodata for <strong>${applicant.full_name || 'Unknown User'}</strong> 
+                        (Submitted by: ${applicant.username || 'Unknown'}). Changes will affect the original applicant's record.
+                    `;
+                    document.getElementById('saveBtn').textContent = 'Save Changes (Admin)';
+                    populateForm(applicant);
+                } else {
+                    showMessage('Biodata not found', 'error');
+                    setTimeout(() => window.location.href = 'view-all.html', 2000);
+                    return;
+                }
+            } else {
+                // Normal user accessing their own biodata
+                const applicant = HRISStorage.getApplicantByUserId(currentUser.id);
+                if (applicant) {
+                    console.log('Found existing biodata:', applicant.id);
+                    document.getElementById('pageTitle').textContent = 'Edit Employee Biodata';
+                    targetApplicantId = applicant.id;
+                    populateForm(applicant);
+                } else {
+                    console.log('No existing biodata found');
+                    document.getElementById('pageTitle').textContent = 'Create Employee Biodata';
+                }
+            }
+            
+            // Set default date to today
+            const today = new Date().toISOString().split('T')[0];
+            if (!document.getElementById('application_date').value) {
+                document.getElementById('application_date').value = today;
+            }
+            
+            // Add initial employment record and reference if none exist
+            if (document.getElementById('employmentRecords').children.length === 0) {
+                addEmploymentRecord();
+            }
+            if (document.getElementById('characterReferences').children.length === 0) {
+                addCharacterReference();
+            }
+            
+            setupEventListeners();
+        });
+        
+        function setupEventListeners() {
+            console.log('Setting up event listeners');
+            
+            // Add employment record
+            const addEmpBtn = document.getElementById('addEmploymentBtn');
+            if (addEmpBtn) {
+                addEmpBtn.addEventListener('click', addEmploymentRecord);
+                console.log('Add employment button listener added');
+            }
+            
+            // Add character reference
+            const addRefBtn = document.getElementById('addReferenceBtn');
+            if (addRefBtn) {
+                addRefBtn.addEventListener('click', addCharacterReference);
+                console.log('Add reference button listener added');
+            }
+            
+            // Reset form
+            const resetBtn = document.getElementById('resetBtn');
+            if (resetBtn) {
+                resetBtn.addEventListener('click', () => {
+                    if (confirm('Are you sure you want to reset the form? All unsaved changes will be lost.')) {
+                        document.getElementById('biodataForm').reset();
+                        // Clear dynamic sections
+                        document.getElementById('employmentRecords').innerHTML = '';
+                        document.getElementById('characterReferences').innerHTML = '';
+                        // Add initial records
+                        addEmploymentRecord();
+                        addCharacterReference();
+                        // Reset date to today
+                        const today = new Date().toISOString().split('T')[0];
+                        document.getElementById('application_date').value = today;
+                    }
+                });
+                console.log('Reset button listener added');
+            }
+            
+            // Form submission
+            const biodataForm = document.getElementById('biodataForm');
+            if (biodataForm) {
+                biodataForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    console.log('Form submit event fired');
+                    saveBiodata();
+                });
+                console.log('Form submit listener added');
+            }
+        }
+        
+        function addEmploymentRecord(data = {}) {
+            const container = document.getElementById('employmentRecords');
+            const div = document.createElement('div');
+            div.className = 'employment-record';
+            div.innerHTML = `
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Name of Company</label>
+                        <input type="text" class="companyName" value="${data.company_name || ''}" placeholder="Company name">
+                    </div>
+                    <div class="form-group">
+                        <label>Address</label>
+                        <input type="text" class="companyAddress" value="${data.company_address || ''}" placeholder="Company address">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Position</label>
+                        <input type="text" class="position" value="${data.position || ''}" placeholder="Your position">
+                    </div>
+                    <div class="form-group">
+                        <label>From - To</label>
+                        <input type="text" class="employmentPeriod" value="${data.employment_period || ''}" placeholder="e.g. Jan 2020 - Dec 2023">
+                    </div>
+                </div>
+                <button type="button" class="remove-btn" onclick="this.parentElement.remove()">Remove</button>
+            `;
+            container.appendChild(div);
+        }
+        
+        function addCharacterReference(data = {}) {
+            const container = document.getElementById('characterReferences');
+            const div = document.createElement('div');
+            div.className = 'reference-record';
+            div.innerHTML = `
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" class="referenceName" value="${data.reference_name || ''}" placeholder="Reference name">
+                    </div>
+                    <div class="form-group">
+                        <label>Occupation/Position</label>
+                        <input type="text" class="referenceOccupation" value="${data.reference_occupation || ''}" placeholder="Occupation">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Address</label>
+                        <input type="text" class="referenceAddress" value="${data.reference_address || ''}" placeholder="Address">
+                    </div>
+                    <div class="form-group">
+                        <label>Contact No.</label>
+                        <input type="text" class="referenceContact" value="${data.reference_contact || ''}" placeholder="Contact number">
+                    </div>
+                </div>
+                <button type="button" class="remove-btn" onclick="this.parentElement.remove()">Remove</button>
+            `;
+            container.appendChild(div);
+        }
+        
+        function populateForm(applicant) {
+            console.log('Populating form with data:', applicant);
+            
+            // Populate all form fields
+            const form = document.getElementById('biodataForm');
+            for (const [key, value] of Object.entries(applicant)) {
+                const element = document.getElementById(key);
+                if (element) {
+                    element.value = value || '';
+                    console.log(`Set ${key}: ${value}`);
+                }
+            }
+            
+            // Load employment records
+            const employmentRecords = HRISStorage.getEmploymentRecords(applicant.id);
+            console.log('Employment records found:', employmentRecords.length);
+            
+            document.getElementById('employmentRecords').innerHTML = '';
+            if (employmentRecords.length > 0) {
+                employmentRecords.forEach(record => addEmploymentRecord(record));
+            } else {
+                addEmploymentRecord();
+            }
+            
+            // Load character references
+            const references = HRISStorage.getCharacterReferences(applicant.id);
+            console.log('Character references found:', references.length);
+            
+            document.getElementById('characterReferences').innerHTML = '';
+            if (references.length > 0) {
+                references.forEach(ref => addCharacterReference(ref));
+            } else {
+                addCharacterReference();
+            }
+        }
+        
+        function saveBiodata() {
+            console.log('saveBiodata function called');
+            console.log('isAdminEdit:', isAdminEdit);
+            console.log('targetApplicantId:', targetApplicantId);
+            
+            const currentUser = HRISStorage.getCurrentUser();
+            if (!currentUser) {
+                showMessage('You must be logged in to save biodata', 'error');
+                return;
+            }
+            
+            // Collect form data
+            const formData = {};
+            const formElements = document.getElementById('biodataForm').elements;
+            
+            // Collect all form fields
+            for (let element of formElements) {
+                if (element.name && element.type !== 'button') {
+                    formData[element.name] = element.value;
+                }
+            }
+            
+            // Determine which user this biodata belongs to
+            let targetUserId = currentUser.id;
+            if (isAdminEdit && targetApplicantId) {
+                // Get the original applicant to know the user_id
+                const originalApplicant = HRISStorage.getApplicantById(targetApplicantId);
+                if (originalApplicant) {
+                    targetUserId = originalApplicant.user_id;
+                }
+            }
+            
+            // Add user_id
+            formData.user_id = targetUserId;
+            
+            // Collect employment records
+            const employmentRecords = [];
+            document.querySelectorAll('.employment-record').forEach(record => {
+                const companyName = record.querySelector('.companyName').value;
+                const companyAddress = record.querySelector('.companyAddress').value;
+                const position = record.querySelector('.position').value;
+                const employmentPeriod = record.querySelector('.employmentPeriod').value;
+                
+                // Only add if at least company name is filled
+                if (companyName.trim() || companyAddress.trim() || position.trim() || employmentPeriod.trim()) {
+                    employmentRecords.push({
+                        company_name: companyName,
+                        company_address: companyAddress,
+                        position: position,
+                        employment_period: employmentPeriod
+                    });
+                }
+            });
+            
+            // Collect character references
+            const characterReferences = [];
+            document.querySelectorAll('.reference-record').forEach(ref => {
+                const referenceName = ref.querySelector('.referenceName').value;
+                const referenceOccupation = ref.querySelector('.referenceOccupation').value;
+                const referenceAddress = ref.querySelector('.referenceAddress').value;
+                const referenceContact = ref.querySelector('.referenceContact').value;
+                
+                // Only add if at least name is filled
+                if (referenceName.trim() || referenceOccupation.trim() || referenceAddress.trim() || referenceContact.trim()) {
+                    characterReferences.push({
+                        reference_name: referenceName,
+                        reference_occupation: referenceOccupation,
+                        reference_address: referenceAddress,
+                        reference_contact: referenceContact
+                    });
+                }
+            });
+            
+            // Validate required fields
+            if (!formData.full_name || !formData.email || !formData.contact_no) {
+                showMessage('Please fill in required fields: Full Name, Email, and Contact No.', 'error');
+                return;
+            }
+            
+            console.log('Form data to save:', formData);
+            console.log('Target user ID:', targetUserId);
+            
+            if (isAdminEdit && targetApplicantId) {
+                // Admin editing existing biodata
+                console.log('Admin updating applicant:', targetApplicantId);
+                const result = HRISStorage.updateApplicant(targetApplicantId, formData);
+                if (result.success) {
+                    HRISStorage.saveEmploymentRecords(targetApplicantId, employmentRecords);
+                    HRISStorage.saveCharacterReferences(targetApplicantId, characterReferences);
+                    showMessage('Biodata updated successfully! (Admin)', 'success');
+                    setTimeout(() => {
+                        window.location.href = 'view-all.html';
+                    }, 1500);
+                } else {
+                    showMessage('Error updating biodata: ' + result.message, 'error');
+                }
+            } else {
+                // Check if applicant exists for current user
+                const existingApplicant = HRISStorage.getApplicantByUserId(currentUser.id);
+                
+                if (existingApplicant) {
+                    // Update existing
+                    console.log('Updating existing applicant:', existingApplicant.id);
+                    const result = HRISStorage.updateApplicant(existingApplicant.id, formData);
+                    if (result.success) {
+                        HRISStorage.saveEmploymentRecords(existingApplicant.id, employmentRecords);
+                        HRISStorage.saveCharacterReferences(existingApplicant.id, characterReferences);
+                        showMessage('Biodata updated successfully!', 'success');
+                        setTimeout(() => {
+                            window.location.href = 'dashboard.html';
+                        }, 1500);
+                    } else {
+                        showMessage('Error updating biodata: ' + result.message, 'error');
+                    }
+                } else {
+                    // Create new
+                    console.log('Creating new applicant');
+                    const result = HRISStorage.createApplicant(formData);
+                    if (result.success) {
+                        console.log('Applicant created with ID:', result.applicant.id);
+                        HRISStorage.saveEmploymentRecords(result.applicant.id, employmentRecords);
+                        HRISStorage.saveCharacterReferences(result.applicant.id, characterReferences);
+                        showMessage('Biodata saved successfully!', 'success');
+                        setTimeout(() => {
+                            window.location.href = 'dashboard.html';
+                        }, 1500);
+                    } else {
+                        showMessage('Error saving biodata: ' + result.message, 'error');
+                    }
+                }
+            }
+        }
+        
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('message');
+            if (!messageDiv) {
+                console.error('Message div not found');
+                alert(message);
+                return;
+            }
+            
+            messageDiv.textContent = message;
+            messageDiv.className = `message ${type}`;
+            console.log(`Message shown: ${message} (${type})`);
+            
+            setTimeout(() => {
+                messageDiv.textContent = '';
+                messageDiv.className = '';
+            }, 3000);
+        }
+        
+        function logout() {
+            HRISStorage.logout();
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>
